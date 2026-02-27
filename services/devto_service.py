@@ -8,8 +8,8 @@ dotenv.load_dotenv()
 
 class DevToService:
     def __init__(self):
-        self.api_key = os.getenv('DEVTO_API_KEY')
-        self.base_url = os.getenv('DEVTO_BASE_URL')
+        self.api_key = os.getenv('DEVTO_API_KEY', '')
+        self.base_url = os.getenv('DEVTO_BASE_URL', 'https://dev.to/api')
         self.headers = {
             "api-key": self.api_key,
             "Content-Type": "application/json"
@@ -18,6 +18,10 @@ class DevToService:
     def send_request(self, method: str, endpoint: str, params=None, data=None):
         url = f"{self.base_url}/{endpoint}"
         headers = self.headers
+
+        # Remove api-key header if not provided for public endpoints
+        if not self.api_key:
+            headers = {"Content-Type": "application/json"}
 
         if method.lower() == 'get':
             response = requests.get(url, headers=headers, params=params)
@@ -41,19 +45,19 @@ class DevToService:
         }
 
         return self.send_request('get', endpoint, params=params)
-    
+
     def get_articles_by_tag(self, tag: str):
         endpoint = "articles"
         params = {'tag': tag}
 
         return self.send_request('get', endpoint, params=params)
-    
+
     def get_articles_by_tags(self, tags: list):
         endpoint = "articles"
         params = {'tags': ', '.join(tags)}
 
         return self.send_request('get', endpoint, params=params)
-    
+
     def get_article_content(self, article_id: int):
         endpoint = f"articles/{article_id}"
 
@@ -68,14 +72,14 @@ class DevToService:
 
     def get_user_articles(self):
         endpoint = "articles/me/all"
-        
+
         return self.send_request('get', endpoint)
-    
+
     def get_user_published_articles(self):
         endpoint = f"articles/me/published"
 
         return self.send_request('get', endpoint)
-    
+
     def post_article(self, title: str, body: str, tags: list):
         endpoint = "articles"
         data = {
@@ -87,12 +91,12 @@ class DevToService:
         }
 
         return self.send_request('post', endpoint, data=data)
-    
+
     def get_user_followers(self):
         endpoint = "followers/users"
 
         return self.send_request('get', endpoint)
-    
+
     def get_user_reading_list(self):
         endpoint = "readinglist"
 
@@ -151,7 +155,7 @@ if __name__ == "__main__":
     #         json.dump(followers, f, ensure_ascii=False, indent=2)
 
     #     reading_list = devto_service.get_user_reading_list()
-    #     with open("reading_list.json", "w", encoding="utf-8") as f:
+    #     with open("readinglist.json", "w", encoding="utf-8") as f:
     #         json.dump(reading_list, f, ensure_ascii=False, indent=2)
 
     #     # Use comment-related methods
@@ -165,5 +169,3 @@ if __name__ == "__main__":
     # except requests.exceptions.RequestException as e:
     #     print(f"An error occurred: {e}")
     #     print(traceback.format_exc())
-        
-
